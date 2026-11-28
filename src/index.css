@@ -677,6 +677,21 @@ body {
   border: 1px solid;
 }
 
+/* Progressbar */
+.progressbar-track {
+  width: 100%;
+  background-color: #e2e8f0;
+  border-radius: 9999px;
+  height: 14px;
+  overflow: hidden;
+}
+
+.progressbar-fill {
+  height: 14px;
+  border-radius: 9999px;
+  transition: width 0.5s ease;
+}
+
 /* Login Page */
 .login-container {
   min-height: 100vh;

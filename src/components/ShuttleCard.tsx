@@ -68,12 +68,10 @@ export const ShuttleCard: React.FC<ShuttleCardProps> = ({ shuttle, isLoading }) 
               <span className="font-bold text-gray-900 text-lg">{shuttle.battery_percent}%</span>
             </div>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-3.5 overflow-hidden">
+          <div className="progressbar-track">
             <div
-              className={`h-3.5 rounded-full transition-all duration-500 ${getBatteryColor(
-                shuttle.battery_percent
-              )}`}
-              style={{ width: `${shuttle.battery_percent}%` }}
+              className={`progressbar-fill ${getBatteryColor(shuttle.battery_percent)}`}
+              style={{ width: `${shuttle.battery_percent}%`, height: '14px' }}
               role="progressbar"
               aria-valuenow={shuttle.battery_percent}
               aria-valuemin={0}
