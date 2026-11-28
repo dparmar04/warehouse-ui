@@ -2,15 +2,21 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { warehouseApi } from '../api/warehouse';
 import { OccupancyChart } from '../components/OccupancyChart';
-import {
-  BarChart3,
-  Search,
-  Filter,
-  RefreshCw,
-  Package,
-  Layers,
-  Percent,
-} from 'lucide-react';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import Card from '@mui/material/Card';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import TextField from '@mui/material/TextField';
+import MenuItem from '@mui/material/MenuItem';
+import InputAdornment from '@mui/material/InputAdornment';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
+import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
+import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
+import PieChartOutlineRoundedIcon from '@mui/icons-material/PieChartOutlineRounded';
+import BarChartRoundedIcon from '@mui/icons-material/BarChartRounded';
 
 export const DashboardPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -23,7 +29,7 @@ export const DashboardPage: React.FC = () => {
     refetchInterval: 5000,
   });
 
-  const { data: historyData, isLoading: historyLoading } = useQuery({
+  const { data: historyData } = useQuery({
     queryKey: ['dashboardHistory'],
     queryFn: warehouseApi.getDashboardHistory,
     refetchInterval: 10000,
@@ -56,154 +62,176 @@ export const DashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container" style={{ maxWidth: 1240 }}>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-200 gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center">
-            <BarChart3 size={26} className="text-indigo-600 mr-2" />
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between', pb: 2.5, borderBottom: '1px solid #e4e4e7', gap: 2 }}>
+        <Box>
+          <Typography component="h1" variant="h5" sx={{ fontWeight: 800, color: '#09090b', display: 'flex', alignItems: 'center', gap: 1 }}>
+            <BarChartRoundedIcon sx={{ color: '#2563eb' }} />
             Auditor Capacity & Placement Dashboard
-          </h1>
-          <p className="text-sm text-gray-500 mt-0.5">
-            Inspecting occupancy statistics, 7-day historical trends, and stock movements.
-          </p>
-        </div>
+          </Typography>
+          <Typography variant="body2" sx={{ color: '#71717a', mt: 0.5 }}>
+            Total warehouse capacity: 24 storage locations (A1 reserved for entry/exit transfers).
+          </Typography>
+        </Box>
 
-        <button
+        <Button
           onClick={() => {
             refetchSummary();
             refetchPallets();
           }}
-          className="btn btn-secondary self-start sm:self-auto"
+          variant="outlined"
+          size="small"
+          startIcon={<RefreshRoundedIcon />}
+          sx={{ borderColor: '#e4e4e7', color: '#52525b', borderRadius: '6px' }}
         >
-          <RefreshCw size={15} className="mr-1.5" /> Refresh Data
-        </button>
-      </div>
+          Refresh Data
+        </Button>
+      </Box>
 
       {/* KPI Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
-        <div className="metric-card">
-          <div className="flex items-center justify-between">
-            <span className="metric-label">Storage Locations</span>
-            <Layers size={18} className="text-indigo-600" />
-          </div>
-          <div className="metric-value text-gray-900">
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }, gap: 2, my: 3.5 }}>
+        <Card className="metric-card" sx={{ p: 2.5, borderRadius: 2.5, border: '1px solid #e4e4e7' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span className="metric-label" style={{ fontWeight: 600, fontSize: '0.825rem', color: '#71717a' }}>Storage Locations</span>
+            <LayersOutlinedIcon sx={{ color: '#2563eb', fontSize: 20 }} />
+          </Box>
+          <Typography className="metric-value" sx={{ fontSize: '1.85rem', fontWeight: 800, color: '#09090b', mt: 1 }}>
             {summaryLoading ? '—' : summary?.total_storage_locations ?? 24}
-          </div>
-          <span className="metric-subtext">Total storage (excluding A1)</span>
-        </div>
+          </Typography>
+          <Typography className="metric-subtext" sx={{ fontSize: '0.75rem', color: '#a1a1aa', mt: 0.5 }}>
+            Total storage (excluding A1)
+          </Typography>
+        </Card>
 
-        <div className="metric-card">
-          <div className="flex items-center justify-between">
-            <span className="metric-label">Occupied Pallets</span>
-            <Package size={18} className="text-rose-600" />
-          </div>
-          <div className="metric-value text-rose-600">
+        <Card className="metric-card" sx={{ p: 2.5, borderRadius: 2.5, border: '1px solid #e4e4e7' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span className="metric-label" style={{ fontWeight: 600, fontSize: '0.825rem', color: '#71717a' }}>Occupied Pallets</span>
+            <Inventory2OutlinedIcon sx={{ color: '#dc2626', fontSize: 20 }} />
+          </Box>
+          <Typography className="metric-value" sx={{ fontSize: '1.85rem', fontWeight: 800, color: '#09090b', mt: 1 }}>
             {summaryLoading ? '—' : summary?.occupied_count ?? 0}
-          </div>
-          <span className="metric-subtext">Currently stored in warehouse</span>
-        </div>
+          </Typography>
+          <Typography className="metric-subtext" sx={{ fontSize: '0.75rem', color: '#a1a1aa', mt: 0.5 }}>
+            Active stored inventory
+          </Typography>
+        </Card>
 
-        <div className="metric-card">
-          <div className="flex items-center justify-between">
-            <span className="metric-label">Free Capacity</span>
-            <Package size={18} className="text-emerald-600" />
-          </div>
-          <div className="metric-value text-emerald-600">
+        <Card className="metric-card" sx={{ p: 2.5, borderRadius: 2.5, border: '1px solid #e4e4e7' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span className="metric-label" style={{ fontWeight: 600, fontSize: '0.825rem', color: '#71717a' }}>Free Capacity</span>
+            <CheckCircleOutlineRoundedIcon sx={{ color: '#059669', fontSize: 20 }} />
+          </Box>
+          <Typography className="metric-value" sx={{ fontSize: '1.85rem', fontWeight: 800, color: '#09090b', mt: 1 }}>
             {summaryLoading ? '—' : summary?.free_count ?? 24}
-          </div>
-          <span className="metric-subtext">Available for loading</span>
-        </div>
+          </Typography>
+          <Typography className="metric-subtext" sx={{ fontSize: '0.75rem', color: '#a1a1aa', mt: 0.5 }}>
+            Available cells
+          </Typography>
+        </Card>
 
-        <div className="metric-card">
-          <div className="flex items-center justify-between">
-            <span className="metric-label">Occupancy Rate</span>
-            <Percent size={18} className="text-blue-600" />
-          </div>
-          <div className="metric-value text-blue-600">
+        <Card className="metric-card" sx={{ p: 2.5, borderRadius: 2.5, border: '1px solid #e4e4e7' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span className="metric-label" style={{ fontWeight: 600, fontSize: '0.825rem', color: '#71717a' }}>Occupancy Rate</span>
+            <PieChartOutlineRoundedIcon sx={{ color: '#d97706', fontSize: 20 }} />
+          </Box>
+          <Typography className="metric-value" sx={{ fontSize: '1.85rem', fontWeight: 800, color: '#09090b', mt: 1 }}>
             {summaryLoading ? '—' : `${summary?.occupancy_rate ?? 0}%`}
-          </div>
-          <span className="metric-subtext">Floor utilization percentage</span>
-        </div>
-      </div>
+          </Typography>
+          <Typography className="metric-subtext" sx={{ fontSize: '0.75rem', color: '#a1a1aa', mt: 0.5 }}>
+            Utilized capacity
+          </Typography>
+        </Card>
+      </Box>
 
-      {/* 7-Day Chart Section */}
-      <div className="mb-8">
-        {historyLoading ? (
-          <div className="card p-12 text-center text-gray-500">
-            <RefreshCw className="animate-spin mx-auto text-indigo-600 mb-2" size={24} />
-            <p>Loading 7-day occupancy metrics...</p>
-          </div>
-        ) : (
-          <OccupancyChart
-            history={historyData?.history || []}
-            definition={historyData?.definition}
-          />
-        )}
-      </div>
+      {/* 7-Day Occupancy Trend */}
+      <Box sx={{ mb: 4 }}>
+        <OccupancyChart
+          history={historyData?.history || []}
+          definition={historyData?.definition}
+        />
+      </Box>
 
-      {/* Tabs & Data Table */}
-      <div className="card p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-200 pb-4 gap-4">
-          <div className="flex space-x-2">
-            <button
+      {/* Tabs & Data Table Card */}
+      <Card sx={{ p: { xs: 2, sm: 3 }, borderRadius: 3, border: '1px solid #e4e4e7', bgcolor: '#ffffff' }}>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, alignItems: { xs: 'flex-start', md: 'center' }, justifyContent: 'space-between', pb: 2, borderBottom: '1px solid #f4f4f5', gap: 2 }}>
+          {/* Modern Segmented Navigation Tabs */}
+          <Box sx={{ bgcolor: '#f4f4f5', p: '3px', borderRadius: '8px', display: 'inline-flex' }}>
+            <Button
               onClick={() => setActiveTab('pallets')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-                activeTab === 'pallets'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              sx={{
+                bgcolor: activeTab === 'pallets' ? '#ffffff' : 'transparent',
+                color: activeTab === 'pallets' ? '#09090b' : '#71717a',
+                fontWeight: activeTab === 'pallets' ? 700 : 500,
+                fontSize: '0.825rem',
+                borderRadius: '6px',
+                px: 2,
+                py: 0.65,
+                boxShadow: activeTab === 'pallets' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+                '&:hover': { bgcolor: activeTab === 'pallets' ? '#ffffff' : 'rgba(0,0,0,0.04)' },
+              }}
             >
               Pallet Inspection ({pallets.length})
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => setActiveTab('movements')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-                activeTab === 'movements'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              sx={{
+                bgcolor: activeTab === 'movements' ? '#ffffff' : 'transparent',
+                color: activeTab === 'movements' ? '#09090b' : '#71717a',
+                fontWeight: activeTab === 'movements' ? 700 : 500,
+                fontSize: '0.825rem',
+                borderRadius: '6px',
+                px: 2,
+                py: 0.65,
+                boxShadow: activeTab === 'movements' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+                '&:hover': { bgcolor: activeTab === 'movements' ? '#ffffff' : 'rgba(0,0,0,0.04)' },
+              }}
             >
               Stock Movement Log ({movements.length})
-            </button>
-          </div>
+            </Button>
+          </Box>
 
           {activeTab === 'pallets' && (
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <div className="relative">
-                <Search size={16} className="absolute left-3 top-2.5 text-gray-400" />
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search pallet, barcode, item..."
-                  className="input-field pl-9 py-1.5 text-xs w-full sm:w-64"
-                />
-              </div>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, width: { xs: '100%', md: 'auto' }, flexWrap: 'wrap' }}>
+              <TextField
+                size="small"
+                placeholder="Search pallet, barcode, item..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                sx={{ width: { xs: '100%', sm: 260 }, bgcolor: '#ffffff' }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchRoundedIcon sx={{ fontSize: 18, color: '#a1a1aa' }} />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
 
-              <div className="flex items-center space-x-1">
-                <Filter size={15} className="text-gray-500 mr-1" />
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value as any)}
-                  className="input-field py-1.5 text-xs"
-                >
-                  <option value="ALL">All Statuses</option>
-                  <option value="IN_STOCK">In Stock Only</option>
-                  <option value="REMOVED">Removed Only</option>
-                </select>
-              </div>
-            </div>
+              <TextField
+                select
+                size="small"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as any)}
+                sx={{ width: { xs: '100%', sm: 160 }, bgcolor: '#ffffff' }}
+              >
+                <MenuItem value="ALL">All Statuses</MenuItem>
+                <MenuItem value="IN_STOCK">In Stock Only</MenuItem>
+                <MenuItem value="REMOVED">Removed Only</MenuItem>
+              </TextField>
+            </Box>
           )}
-        </div>
+        </Box>
 
         {/* Tab 1: Pallet Inspection Table */}
         {activeTab === 'pallets' && (
-          <div className="overflow-x-auto mt-4">
+          <Box sx={{ overflowX: 'auto', mt: 2 }}>
             {palletsLoading ? (
-              <div className="py-8 text-center text-gray-500">Loading pallets...</div>
+              <Box sx={{ py: 6, textAlign: 'center', color: '#a1a1aa' }}>Loading pallets...</Box>
             ) : pallets.length === 0 ? (
-              <div className="py-8 text-center text-gray-500">No pallets matched the query criteria.</div>
+              <Box sx={{ py: 6, textAlign: 'center', color: '#a1a1aa' }}>No pallets matched the query criteria.</Box>
             ) : (
               <table className="data-table">
                 <thead>
@@ -221,72 +249,72 @@ export const DashboardPage: React.FC = () => {
                 <tbody>
                   {pallets.map((p) => (
                     <tr key={p.id}>
-                      <td className="font-mono font-medium text-gray-900">{p.pallet_number}</td>
-                      <td className="font-mono text-xs text-gray-600">{p.barcode}</td>
-                      <td className="font-medium text-gray-800">{p.item_name}</td>
+                      <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: '#09090b' }}>{p.pallet_number}</td>
+                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', color: '#71717a' }}>{p.barcode}</td>
+                      <td style={{ fontWeight: 500, color: '#27272a' }}>{p.item_name}</td>
                       <td>{p.quantity}</td>
                       <td>
                         {p.status === 'IN_STOCK' ? (
-                          <span className="badge badge-technician">In Stock</span>
+                          <Chip label="IN STOCK" size="small" sx={{ fontWeight: 700, fontSize: '0.68rem', bgcolor: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', height: 22 }} />
                         ) : (
-                          <span className="badge badge-removed">Removed</span>
+                          <Chip label="REMOVED" size="small" sx={{ fontWeight: 700, fontSize: '0.68rem', bgcolor: '#f4f4f5', color: '#71717a', border: '1px solid #e4e4e7', height: 22 }} />
                         )}
                       </td>
-                      <td className="font-bold text-gray-900">{p.location_code || '—'}</td>
-                      <td className="text-xs text-gray-600">{formatDate(p.loaded_at)}</td>
-                      <td className="text-xs text-gray-600">{formatDate(p.unloaded_at)}</td>
+                      <td style={{ fontWeight: 700, color: '#09090b', fontFamily: 'var(--font-mono)' }}>{p.location_code || '—'}</td>
+                      <td style={{ fontSize: '0.8rem', color: '#71717a' }}>{formatDate(p.loaded_at)}</td>
+                      <td style={{ fontSize: '0.8rem', color: '#71717a' }}>{formatDate(p.unloaded_at)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             )}
-          </div>
+          </Box>
         )}
 
         {/* Tab 2: Stock Movement Audit Log */}
         {activeTab === 'movements' && (
-          <div className="overflow-x-auto mt-4">
+          <Box sx={{ overflowX: 'auto', mt: 2 }}>
             {movementsLoading ? (
-              <div className="py-8 text-center text-gray-500">Loading stock movements...</div>
+              <Box sx={{ py: 6, textAlign: 'center', color: '#a1a1aa' }}>Loading stock movements...</Box>
             ) : movements.length === 0 ? (
-              <div className="py-8 text-center text-gray-500">No movements recorded yet.</div>
+              <Box sx={{ py: 6, textAlign: 'center', color: '#a1a1aa' }}>No movement audit logs recorded yet.</Box>
             ) : (
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Action</th>
-                    <th>Pallet #</th>
-                    <th>Barcode</th>
-                    <th>Item</th>
-                    <th>Location</th>
-                    <th>Operator</th>
+                    <th>Movement ID</th>
                     <th>Timestamp</th>
+                    <th>Type</th>
+                    <th>Pallet #</th>
+                    <th>Location</th>
+                    <th>Qty</th>
+                    <th>Operator</th>
                   </tr>
                 </thead>
                 <tbody>
                   {movements.map((m) => (
                     <tr key={m.id}>
+                      <td style={{ fontFamily: 'var(--font-mono)', color: '#71717a' }}>#{m.id}</td>
+                      <td style={{ fontSize: '0.8rem', color: '#71717a' }}>{formatDate(m.timestamp)}</td>
                       <td>
                         {m.movement_type === 'LOAD' ? (
-                          <span className="badge badge-technician">LOAD</span>
+                          <Chip label="LOAD" size="small" sx={{ fontWeight: 700, fontSize: '0.68rem', bgcolor: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0', height: 22 }} />
                         ) : (
-                          <span className="badge badge-removed">UNLOAD</span>
+                          <Chip label="UNLOAD" size="small" sx={{ fontWeight: 700, fontSize: '0.68rem', bgcolor: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', height: 22 }} />
                         )}
                       </td>
-                      <td className="font-mono font-medium text-gray-900">{m.pallet_number}</td>
-                      <td className="font-mono text-xs text-gray-600">{m.barcode}</td>
-                      <td className="text-gray-800">{m.item_name}</td>
-                      <td className="font-bold text-gray-900">{m.location_code}</td>
-                      <td className="text-gray-700">{m.user_username || 'System'}</td>
-                      <td className="text-xs text-gray-600">{formatDate(m.timestamp)}</td>
+                      <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: '#09090b' }}>{m.pallet_number}</td>
+                      <td style={{ fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{m.location_code}</td>
+                      <td>{m.quantity}</td>
+                      <td style={{ fontWeight: 500, color: '#52525b' }}>{m.user_username || 'System'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             )}
-          </div>
+          </Box>
         )}
-      </div>
+      </Card>
     </div>
   );
 };

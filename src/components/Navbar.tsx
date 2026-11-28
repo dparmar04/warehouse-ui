@@ -35,11 +35,17 @@ export const Navbar: React.FC = () => {
           <Chip
             className="badge badge-admin"
             size="small"
-            icon={<ShieldOutlinedIcon style={{ fontSize: 14 }} />}
-            label="Admin"
-            color="error"
-            variant="outlined"
-            sx={{ fontWeight: 700, borderRadius: 2 }}
+            icon={<ShieldOutlinedIcon style={{ fontSize: 13, color: '#b91c1c' }} />}
+            label="ADMIN"
+            sx={{
+              fontWeight: 700,
+              fontSize: '0.7rem',
+              letterSpacing: '0.04em',
+              bgcolor: '#fef2f2',
+              color: '#b91c1c',
+              border: '1px solid #fecaca',
+              height: 24,
+            }}
           />
         );
       case 'AUDITOR':
@@ -47,11 +53,17 @@ export const Navbar: React.FC = () => {
           <Chip
             className="badge badge-auditor"
             size="small"
-            icon={<AssignmentIndOutlinedIcon style={{ fontSize: 14 }} />}
-            label="Auditor"
-            color="warning"
-            variant="outlined"
-            sx={{ fontWeight: 700, borderRadius: 2 }}
+            icon={<AssignmentIndOutlinedIcon style={{ fontSize: 13, color: '#b45309' }} />}
+            label="AUDITOR"
+            sx={{
+              fontWeight: 700,
+              fontSize: '0.7rem',
+              letterSpacing: '0.04em',
+              bgcolor: '#fffbeb',
+              color: '#b45309',
+              border: '1px solid #fde68a',
+              height: 24,
+            }}
           />
         );
       case 'TECHNICIAN':
@@ -59,21 +71,45 @@ export const Navbar: React.FC = () => {
           <Chip
             className="badge badge-technician"
             size="small"
-            icon={<BuildCircleOutlinedIcon style={{ fontSize: 14 }} />}
-            label="Technician"
-            color="primary"
-            variant="outlined"
-            sx={{ fontWeight: 700, borderRadius: 2 }}
+            icon={<BuildCircleOutlinedIcon style={{ fontSize: 13, color: '#1d4ed8' }} />}
+            label="TECHNICIAN"
+            sx={{
+              fontWeight: 700,
+              fontSize: '0.7rem',
+              letterSpacing: '0.04em',
+              bgcolor: '#eff6ff',
+              color: '#1d4ed8',
+              border: '1px solid #bfdbfe',
+              height: 24,
+            }}
           />
         );
     }
   };
 
   return (
-    <AppBar position="sticky" elevation={0} sx={{ bgcolor: '#ffffff', borderBottom: '1px solid #e2e8f0', color: '#0f172a' }}>
-      <Toolbar sx={{ maxWidth: 1200, width: '100%', mx: 'auto', px: { xs: 2, sm: 3 }, justifyContent: 'space-between', minHeight: 64 }}>
-        {/* Brand & Left Navigation */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+    <AppBar
+      position="sticky"
+      elevation={0}
+      sx={{
+        bgcolor: '#ffffff',
+        borderBottom: '1px solid #e4e4e7',
+        color: '#09090b',
+      }}
+    >
+      <Toolbar
+        sx={{
+          maxWidth: 1240,
+          width: '100%',
+          mx: 'auto',
+          px: { xs: 2, sm: 3 },
+          justifyContent: 'space-between',
+          minHeight: '60px !important',
+          height: 60,
+        }}
+      >
+        {/* Brand & Desktop Navigation */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 3.5 }}>
           <Box
             component={Link}
             to="/"
@@ -87,34 +123,38 @@ export const Navbar: React.FC = () => {
           >
             <Box
               sx={{
-                width: 38,
-                height: 38,
-                borderRadius: 2,
-                bgcolor: 'primary.light',
-                color: 'primary.main',
+                width: 32,
+                height: 32,
+                borderRadius: '7px',
+                bgcolor: '#09090b',
+                color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Inventory2OutlinedIcon />
+              <Inventory2OutlinedIcon sx={{ fontSize: 18 }} />
             </Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, fontSize: '1.15rem', letterSpacing: '-0.02em' }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '0.98rem', letterSpacing: '-0.015em', color: '#09090b' }}>
               WMS Floor Control
             </Typography>
           </Box>
 
-          <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 0.5 }}>
+          <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 0.75 }}>
             <Button
               component={Link}
               to="/"
               className={`nav-link ${isActive('/') ? 'nav-link-active' : ''}`}
-              startIcon={<GridViewRoundedIcon />}
+              startIcon={<GridViewRoundedIcon sx={{ fontSize: 18 }} />}
               sx={{
-                color: isActive('/') ? 'primary.main' : 'text.secondary',
-                bgcolor: isActive('/') ? 'primary.light' : 'transparent',
-                fontWeight: isActive('/') ? 700 : 500,
-                '&:hover': { bgcolor: isActive('/') ? 'primary.light' : '#f1f5f9' },
+                color: isActive('/') ? '#09090b' : '#71717a',
+                bgcolor: isActive('/') ? '#f4f4f5' : 'transparent',
+                fontWeight: isActive('/') ? 600 : 500,
+                fontSize: '0.85rem',
+                px: 1.5,
+                py: 0.65,
+                borderRadius: '6px',
+                '&:hover': { bgcolor: '#f4f4f5', color: '#09090b' },
               }}
             >
               Warehouse Map
@@ -124,12 +164,16 @@ export const Navbar: React.FC = () => {
               component={Link}
               to="/shuttle"
               className={`nav-link ${isActive('/shuttle') ? 'nav-link-active' : ''}`}
-              startIcon={<PrecisionManufacturingRoundedIcon />}
+              startIcon={<PrecisionManufacturingRoundedIcon sx={{ fontSize: 18 }} />}
               sx={{
-                color: isActive('/shuttle') ? 'primary.main' : 'text.secondary',
-                bgcolor: isActive('/shuttle') ? 'primary.light' : 'transparent',
-                fontWeight: isActive('/shuttle') ? 700 : 500,
-                '&:hover': { bgcolor: isActive('/shuttle') ? 'primary.light' : '#f1f5f9' },
+                color: isActive('/shuttle') ? '#09090b' : '#71717a',
+                bgcolor: isActive('/shuttle') ? '#f4f4f5' : 'transparent',
+                fontWeight: isActive('/shuttle') ? 600 : 500,
+                fontSize: '0.85rem',
+                px: 1.5,
+                py: 0.65,
+                borderRadius: '6px',
+                '&:hover': { bgcolor: '#f4f4f5', color: '#09090b' },
               }}
             >
               Shuttle Status
@@ -140,12 +184,16 @@ export const Navbar: React.FC = () => {
                 component={Link}
                 to="/dashboard"
                 className={`nav-link ${isActive('/dashboard') ? 'nav-link-active' : ''}`}
-                startIcon={<AssessmentOutlinedIcon />}
+                startIcon={<AssessmentOutlinedIcon sx={{ fontSize: 18 }} />}
                 sx={{
-                  color: isActive('/dashboard') ? 'primary.main' : 'text.secondary',
-                  bgcolor: isActive('/dashboard') ? 'primary.light' : 'transparent',
-                  fontWeight: isActive('/dashboard') ? 700 : 500,
-                  '&:hover': { bgcolor: isActive('/dashboard') ? 'primary.light' : '#f1f5f9' },
+                  color: isActive('/dashboard') ? '#09090b' : '#71717a',
+                  bgcolor: isActive('/dashboard') ? '#f4f4f5' : 'transparent',
+                  fontWeight: isActive('/dashboard') ? 600 : 500,
+                  fontSize: '0.85rem',
+                  px: 1.5,
+                  py: 0.65,
+                  borderRadius: '6px',
+                  '&:hover': { bgcolor: '#f4f4f5', color: '#09090b' },
                 }}
               >
                 Auditor Dashboard
@@ -157,12 +205,16 @@ export const Navbar: React.FC = () => {
                 component={Link}
                 to="/admin/users"
                 className={`nav-link ${isActive('/admin/users') ? 'nav-link-active' : ''}`}
-                startIcon={<ManageAccountsOutlinedIcon />}
+                startIcon={<ManageAccountsOutlinedIcon sx={{ fontSize: 18 }} />}
                 sx={{
-                  color: isActive('/admin/users') ? 'primary.main' : 'text.secondary',
-                  bgcolor: isActive('/admin/users') ? 'primary.light' : 'transparent',
-                  fontWeight: isActive('/admin/users') ? 700 : 500,
-                  '&:hover': { bgcolor: isActive('/admin/users') ? 'primary.light' : '#f1f5f9' },
+                  color: isActive('/admin/users') ? '#09090b' : '#71717a',
+                  bgcolor: isActive('/admin/users') ? '#f4f4f5' : 'transparent',
+                  fontWeight: isActive('/admin/users') ? 600 : 500,
+                  fontSize: '0.85rem',
+                  px: 1.5,
+                  py: 0.65,
+                  borderRadius: '6px',
+                  '&:hover': { bgcolor: '#f4f4f5', color: '#09090b' },
                 }}
               >
                 User Management
@@ -175,19 +227,22 @@ export const Navbar: React.FC = () => {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           {user && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-              <Typography className="user-name" sx={{ fontWeight: 600, fontSize: '0.875rem', display: { xs: 'none', sm: 'block' } }}>
+              <Typography className="user-name" sx={{ fontWeight: 600, fontSize: '0.85rem', color: '#27272a', display: { xs: 'none', sm: 'block' } }}>
                 {user.username}
               </Typography>
               {getRoleChip()}
               <Button
                 onClick={logout}
                 variant="outlined"
-                color="inherit"
                 size="small"
-                startIcon={<LogoutRoundedIcon fontSize="small" />}
+                startIcon={<LogoutRoundedIcon sx={{ fontSize: 15 }} />}
                 sx={{
-                  borderColor: '#e2e8f0',
-                  color: 'text.secondary',
+                  borderColor: '#e4e4e7',
+                  color: '#52525b',
+                  fontSize: '0.8rem',
+                  px: 1.25,
+                  py: 0.4,
+                  borderRadius: '6px',
                   '&:hover': { borderColor: '#fca5a5', bgcolor: '#fef2f2', color: '#dc2626' },
                 }}
               >
@@ -199,7 +254,7 @@ export const Navbar: React.FC = () => {
           <IconButton
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="mobile-menu-btn"
-            sx={{ display: { xs: 'inline-flex', md: 'none' } }}
+            sx={{ display: { xs: 'inline-flex', md: 'none' }, color: '#71717a' }}
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
@@ -209,13 +264,13 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <Box sx={{ display: { xs: 'flex', md: 'none' }, flexDirection: 'column', p: 2, borderTop: '1px solid #e2e8f0', bgcolor: '#ffffff', gap: 1 }}>
+        <Box sx={{ display: { xs: 'flex', md: 'none' }, flexDirection: 'column', p: 2, borderTop: '1px solid #e4e4e7', bgcolor: '#ffffff', gap: 0.75 }}>
           <Button
             component={Link}
             to="/"
             onClick={() => setMobileMenuOpen(false)}
-            startIcon={<GridViewRoundedIcon />}
-            sx={{ justifyContent: 'flex-start', color: isActive('/') ? 'primary.main' : 'text.primary', bgcolor: isActive('/') ? 'primary.light' : 'transparent' }}
+            startIcon={<GridViewRoundedIcon sx={{ fontSize: 18 }} />}
+            sx={{ justifyContent: 'flex-start', color: isActive('/') ? '#09090b' : '#71717a', bgcolor: isActive('/') ? '#f4f4f5' : 'transparent', borderRadius: '6px' }}
           >
             Warehouse Map
           </Button>
@@ -223,8 +278,8 @@ export const Navbar: React.FC = () => {
             component={Link}
             to="/shuttle"
             onClick={() => setMobileMenuOpen(false)}
-            startIcon={<PrecisionManufacturingRoundedIcon />}
-            sx={{ justifyContent: 'flex-start', color: isActive('/shuttle') ? 'primary.main' : 'text.primary', bgcolor: isActive('/shuttle') ? 'primary.light' : 'transparent' }}
+            startIcon={<PrecisionManufacturingRoundedIcon sx={{ fontSize: 18 }} />}
+            sx={{ justifyContent: 'flex-start', color: isActive('/shuttle') ? '#09090b' : '#71717a', bgcolor: isActive('/shuttle') ? '#f4f4f5' : 'transparent', borderRadius: '6px' }}
           >
             Shuttle Status
           </Button>
@@ -233,8 +288,8 @@ export const Navbar: React.FC = () => {
               component={Link}
               to="/dashboard"
               onClick={() => setMobileMenuOpen(false)}
-              startIcon={<AssessmentOutlinedIcon />}
-              sx={{ justifyContent: 'flex-start', color: isActive('/dashboard') ? 'primary.main' : 'text.primary', bgcolor: isActive('/dashboard') ? 'primary.light' : 'transparent' }}
+              startIcon={<AssessmentOutlinedIcon sx={{ fontSize: 18 }} />}
+              sx={{ justifyContent: 'flex-start', color: isActive('/dashboard') ? '#09090b' : '#71717a', bgcolor: isActive('/dashboard') ? '#f4f4f5' : 'transparent', borderRadius: '6px' }}
             >
               Auditor Dashboard
             </Button>
@@ -244,8 +299,8 @@ export const Navbar: React.FC = () => {
               component={Link}
               to="/admin/users"
               onClick={() => setMobileMenuOpen(false)}
-              startIcon={<ManageAccountsOutlinedIcon />}
-              sx={{ justifyContent: 'flex-start', color: isActive('/admin/users') ? 'primary.main' : 'text.primary', bgcolor: isActive('/admin/users') ? 'primary.light' : 'transparent' }}
+              startIcon={<ManageAccountsOutlinedIcon sx={{ fontSize: 18 }} />}
+              sx={{ justifyContent: 'flex-start', color: isActive('/admin/users') ? '#09090b' : '#71717a', bgcolor: isActive('/admin/users') ? '#f4f4f5' : 'transparent', borderRadius: '6px' }}
             >
               User Management
             </Button>

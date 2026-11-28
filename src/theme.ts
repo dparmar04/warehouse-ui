@@ -2,48 +2,50 @@ import { createTheme } from '@mui/material/styles';
 
 export const theme = createTheme({
   palette: {
+    mode: 'light',
     primary: {
-      main: '#4f46e5',
-      light: '#818cf8',
-      dark: '#3730a3',
+      main: '#2563eb', // Crisp modern tech blue
+      light: '#eff6ff',
+      dark: '#1d4ed8',
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#0284c7',
-      light: '#38bdf8',
-      dark: '#0369a1',
+      main: '#475569',
+      light: '#f1f5f9',
+      dark: '#1e293b',
       contrastText: '#ffffff',
     },
     success: {
-      main: '#10b981',
-      light: '#34d399',
-      dark: '#059669',
+      main: '#059669', // Emerald
+      light: '#ecfdf5',
+      dark: '#047857',
       contrastText: '#ffffff',
     },
     error: {
-      main: '#ef4444',
-      light: '#f87171',
+      main: '#dc2626', // Red
+      light: '#fef2f2',
       dark: '#b91c1c',
       contrastText: '#ffffff',
     },
     warning: {
-      main: '#f59e0b',
-      light: '#fbbf24',
-      dark: '#d97706',
+      main: '#d97706', // Amber
+      light: '#fffbeb',
+      dark: '#b45309',
     },
     info: {
-      main: '#3b82f6',
-      light: '#60a5fa',
-      dark: '#1d4ed8',
+      main: '#0284c7', // Sky
+      light: '#f0f9ff',
+      dark: '#0369a1',
     },
     background: {
-      default: '#f8fafc',
+      default: '#fafafa',
       paper: '#ffffff',
     },
     text: {
-      primary: '#0f172a',
-      secondary: '#475569',
+      primary: '#09090b',
+      secondary: '#71717a',
     },
+    divider: '#e4e4e7',
   },
   typography: {
     fontFamily: [
@@ -55,22 +57,26 @@ export const theme = createTheme({
       'sans-serif',
     ].join(','),
     h1: {
-      fontSize: '1.75rem',
+      fontSize: '1.65rem',
       fontWeight: 700,
       letterSpacing: '-0.025em',
+      color: '#09090b',
     },
     h2: {
-      fontSize: '1.35rem',
+      fontSize: '1.25rem',
       fontWeight: 700,
       letterSpacing: '-0.02em',
+      color: '#09090b',
     },
     h3: {
-      fontSize: '1.1rem',
+      fontSize: '1rem',
       fontWeight: 600,
+      color: '#09090b',
     },
     button: {
       textTransform: 'none',
       fontWeight: 600,
+      fontSize: '0.875rem',
     },
   },
   shape: {
@@ -81,10 +87,11 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 8,
-          padding: '8px 16px',
+          padding: '7px 16px',
           boxShadow: 'none',
+          transition: 'all 0.15s ease-in-out',
           '&:hover': {
-            boxShadow: '0 2px 4px rgba(0,0,0,0.08)',
+            boxShadow: 'none',
           },
         },
       },
@@ -93,8 +100,18 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 12,
-          boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05)',
-          border: '1px solid #e2e8f0',
+          boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.02)',
+          border: '1px solid #e4e4e7',
+          backgroundColor: '#ffffff',
+        },
+      },
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          borderRadius: 6,
+          fontWeight: 600,
+          fontSize: '0.75rem',
         },
       },
     },
