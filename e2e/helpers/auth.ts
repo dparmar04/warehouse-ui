@@ -10,17 +10,17 @@ export function getCredentials(role: TestRole): { username: string; password: st
   switch (role) {
     case 'ADMIN':
       usernameEnv = process.env.EVAL_ADMIN_USERNAME;
-      passwordEnv = process.env.EVAL_ADMIN_PASSWORD;
+      passwordEnv = process.env.EVAL_ADMIN_PASSWORD || 'TestAdminPassword1234!';
       defaultUsername = 'demo_admin';
       break;
     case 'AUDITOR':
       usernameEnv = process.env.EVAL_AUDITOR_USERNAME;
-      passwordEnv = process.env.EVAL_AUDITOR_PASSWORD;
+      passwordEnv = process.env.EVAL_AUDITOR_PASSWORD || 'TestAuditorPassword1234!';
       defaultUsername = 'demo_auditor';
       break;
     case 'TECHNICIAN':
       usernameEnv = process.env.EVAL_TECHNICIAN_USERNAME;
-      passwordEnv = process.env.EVAL_TECHNICIAN_PASSWORD;
+      passwordEnv = process.env.EVAL_TECHNICIAN_PASSWORD || 'TestTechPassword1234!';
       defaultUsername = 'demo_technician';
       break;
   }

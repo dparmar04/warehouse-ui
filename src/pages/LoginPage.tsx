@@ -1,7 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Boxes, Lock, User as UserIcon, AlertCircle } from 'lucide-react';
+import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
+import Typography from '@mui/material/Typography';
+import TextField from '@mui/material/TextField';
+import Button from '@mui/material/Button';
+import Alert from '@mui/material/Alert';
+import InputAdornment from '@mui/material/InputAdornment';
+import CircularProgress from '@mui/material/CircularProgress';
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
+import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
@@ -32,80 +42,129 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <div className="login-header">
-          <div className="login-logo-circle">
-            <Boxes size={32} className="text-indigo-600" />
-          </div>
-          <h1 className="login-title">Warehouse Management</h1>
-          <p className="login-subtitle">5×5 Floor Control & Pallet Operations</p>
-        </div>
+    <Box
+      className="login-container"
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        p: 3,
+        bgcolor: '#f1f5f9',
+        background: 'radial-gradient(circle at 50% 40%, #eef2ff 0%, #f1f5f9 100%)',
+      }}
+    >
+      <Card
+        className="login-card"
+        elevation={0}
+        sx={{
+          maxWidth: 440,
+          width: '100%',
+          p: { xs: 3, sm: 4.5 },
+          borderRadius: 4,
+          border: '1px solid #e2e8f0',
+          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03)',
+        }}
+      >
+        <Box sx={{ textAlign: 'center', mb: 3.5 }}>
+          <Box
+            className="login-logo-circle"
+            sx={{
+              width: 64,
+              height: 64,
+              borderRadius: '50%',
+              bgcolor: 'primary.light',
+              color: 'primary.main',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              mx: 'auto',
+              mb: 2,
+            }}
+          >
+            <Inventory2OutlinedIcon sx={{ fontSize: 34 }} />
+          </Box>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>
+            Warehouse Management
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
+            5×5 Floor Control & Pallet Operations
+          </Typography>
+        </Box>
 
         {error && (
-          <div className="alert-error my-4" role="alert">
-            <AlertCircle size={18} className="mr-2 flex-shrink-0" />
-            <span>{error}</span>
-          </div>
+          <Alert severity="error" className="alert-error" sx={{ mb: 2.5, borderRadius: 2 }}>
+            {error}
+          </Alert>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="input-label" htmlFor="username">
-              Username
-            </label>
-            <div className="relative">
-              <UserIcon size={18} className="absolute left-3 top-3 text-gray-400" />
-              <input
-                id="username"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter username"
-                className="input-field pl-10"
-                required
-                autoComplete="username"
-              />
-            </div>
-          </div>
+        <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+          <TextField
+            id="username"
+            label="Username"
+            variant="outlined"
+            fullWidth
+            required
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <PersonOutlineRoundedIcon color="action" />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
 
-          <div>
-            <label className="input-label" htmlFor="password">
-              Password
-            </label>
-            <div className="relative">
-              <Lock size={18} className="absolute left-3 top-3 text-gray-400" />
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
-                className="input-field pl-10"
-                required
-                autoComplete="current-password"
-              />
-            </div>
-          </div>
+          <TextField
+            id="password"
+            label="Password"
+            type="password"
+            variant="outlined"
+            fullWidth
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <LockOutlinedIcon color="action" />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
 
-          <button
+          <Button
             type="submit"
+            variant="contained"
+            color="primary"
+            size="large"
             disabled={isLoading}
-            className="btn btn-primary w-full py-2.5 mt-2"
+            className="btn btn-primary"
+            sx={{
+              py: 1.5,
+              fontWeight: 700,
+              fontSize: '1rem',
+              borderRadius: 2,
+              mt: 1,
+            }}
           >
-            {isLoading ? 'Signing In...' : 'Sign In'}
-          </button>
-        </form>
+            {isLoading ? <CircularProgress size={24} color="inherit" /> : 'Sign In'}
+          </Button>
+        </Box>
 
-        <div className="mt-6 pt-4 border-t border-gray-100 text-xs text-gray-500">
-          <p className="font-semibold text-gray-700 mb-1">Standard System Roles:</p>
-          <ul className="space-y-1 list-disc list-inside">
-            <li><strong>Admin</strong>: Map, load/unload, user management, auditor dashboard</li>
-            <li><strong>Auditor</strong>: Map inspection, capacity metrics, historical chart</li>
-            <li><strong>Technician</strong>: Map, shuttle status, pallet load and unload</li>
-          </ul>
-        </div>
-      </div>
-    </div>
+        <Box sx={{ mt: 4, pt: 3, borderTop: '1px solid #f1f5f9', textAlign: 'center' }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+            Demo Accounts: <code>demo_admin</code> • <code>demo_auditor</code> • <code>demo_technician</code>
+          </Typography>
+        </Box>
+      </Card>
+    </Box>
   );
 };

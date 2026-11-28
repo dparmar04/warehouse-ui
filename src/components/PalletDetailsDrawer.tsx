@@ -1,7 +1,18 @@
 import React from 'react';
 import { LocationCell } from '../types';
 import { useAuth } from '../context/AuthContext';
-import { X, Package, Hash, Barcode, Calendar, User, ArrowDownToLine } from 'lucide-react';
+import Drawer from '@mui/material/Drawer';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import IconButton from '@mui/material/IconButton';
+import Button from '@mui/material/Button';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
+import QrCode2RoundedIcon from '@mui/icons-material/QrCode2Rounded';
+import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
+import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
+import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded';
+import ArrowUpwardRoundedIcon from '@mui/icons-material/ArrowUpwardRounded';
 
 interface PalletDetailsDrawerProps {
   location: LocationCell | null;
@@ -37,131 +48,156 @@ export const PalletDetailsDrawer: React.FC<PalletDetailsDrawerProps> = ({
   };
 
   return (
-    <div className="drawer-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-      <div className="drawer-content" onClick={(e) => e.stopPropagation()}>
-        <div className="drawer-header">
-          <div>
-            <h2 id="drawer-title" className="drawer-title">
-              Location {location.code}
-            </h2>
-            <p className="drawer-subtitle">
-              {isTransfer
-                ? 'Designated Transfer Point (A1)'
-                : isOccupied
-                ? 'Occupied Storage Location'
-                : 'Free Storage Location'}
-            </p>
-          </div>
-          <button onClick={onClose} className="btn-icon" aria-label="Close details panel">
-            <X size={20} />
-          </button>
-        </div>
+    <Drawer
+      anchor="right"
+      open={Boolean(location)}
+      onClose={onClose}
+      slotProps={{
+        paper: {
+          className: 'drawer-content',
+          sx: {
+            width: { xs: '100%', sm: 440 },
+            p: 0,
+            borderLeft: '1px solid #e2e8f0',
+          },
+        },
+      }}
+    >
+      <Box sx={{ p: 2.5, borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: '#f8fafc' }}>
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 800, color: '#0f172a' }}>
+            Location {location.code}
+          </Typography>
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+            {isTransfer ? 'Designated Transfer Point (A1)' : isOccupied ? 'Occupied Storage Location' : 'Free Storage Location'}
+          </Typography>
+        </Box>
+        <IconButton onClick={onClose} size="small" className="btn-icon" aria-label="Close details panel">
+          <CloseRoundedIcon />
+        </IconButton>
+      </Box>
 
-        <div className="drawer-body">
-          {isTransfer ? (
-            <div className="info-card bg-blue-50 border-blue-200">
-              <h3 className="info-card-title text-blue-900">Transfer Point Details</h3>
-              <p className="text-sm text-blue-800 mt-1 leading-relaxed">
-                Location <strong>A1</strong> is the designated transient transfer point where pallets enter and leave the
-                warehouse.
-              </p>
-              <p className="text-sm text-blue-800 mt-2 leading-relaxed">
-                Pallets are palletized here prior to shuttle transfer into storage, and returned here upon unload where
-                they immediately leave warehouse stock without a separate tray-clear operation.
-              </p>
-            </div>
-          ) : isOccupied && pallet ? (
-            <div className="space-y-4">
-              <div className="info-card">
-                <span className="info-label">Item / Product Name</span>
-                <div className="flex items-center mt-1">
-                  <Package size={18} className="text-gray-500 mr-2 flex-shrink-0" />
-                  <span className="font-semibold text-gray-900 text-base">{pallet.item_name}</span>
-                </div>
-              </div>
+      <Box sx={{ p: 3, flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+        {isTransfer ? (
+          <Box sx={{ p: 2.5, bgcolor: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 2 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1e3a8a', mb: 1 }}>
+              Transfer Point Details
+            </Typography>
+            <Typography variant="body2" sx={{ color: '#1e40af', lineHeight: 1.6 }}>
+              Location <strong>A1</strong> is the designated transient transfer point where pallets enter and leave the warehouse. Pallets are staged here prior to shuttle storage and returned here upon unload.
+            </Typography>
+          </Box>
+        ) : isOccupied && pallet ? (
+          <>
+            <Box sx={{ p: 2, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
+              <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase' }}>
+                Item / Product Name
+              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 0.5 }}>
+                <Inventory2OutlinedIcon color="primary" />
+                <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', color: '#0f172a' }}>
+                  {pallet.item_name}
+                </Typography>
+              </Box>
+            </Box>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="info-card">
-                  <span className="info-label">Pallet Number</span>
-                  <div className="flex items-center mt-1">
-                    <Hash size={16} className="text-gray-500 mr-1.5" />
-                    <span className="font-mono font-medium text-gray-900">{pallet.pallet_number}</span>
-                  </div>
-                </div>
+            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+              <Box sx={{ p: 2, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
+                <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase' }}>
+                  Pallet Number
+                </Typography>
+                <Typography sx={{ fontWeight: 700, fontFamily: 'var(--font-mono)', mt: 0.5 }}>
+                  {pallet.pallet_number}
+                </Typography>
+              </Box>
 
-                <div className="info-card">
-                  <span className="info-label">Quantity</span>
-                  <div className="flex items-center mt-1">
-                    <span className="font-bold text-gray-900 text-lg">{pallet.quantity}</span>
-                    <span className="text-xs text-gray-500 ml-1">units</span>
-                  </div>
-                </div>
-              </div>
+              <Box sx={{ p: 2, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
+                <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase' }}>
+                  Quantity
+                </Typography>
+                <Typography sx={{ fontWeight: 800, fontSize: '1.25rem', color: '#0f172a', mt: 0.5 }}>
+                  {pallet.quantity} <span style={{ fontSize: '0.8rem', fontWeight: 500, color: '#64748b' }}>units</span>
+                </Typography>
+              </Box>
+            </Box>
 
-              <div className="info-card">
-                <span className="info-label">Barcode</span>
-                <div className="flex items-center mt-1">
-                  <Barcode size={18} className="text-gray-500 mr-2 flex-shrink-0" />
-                  <span className="font-mono text-sm text-gray-800">{pallet.barcode}</span>
-                </div>
-              </div>
+            <Box sx={{ p: 2, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
+              <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase' }}>
+                Barcode
+              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                <QrCode2RoundedIcon color="action" />
+                <Typography sx={{ fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
+                  {pallet.barcode}
+                </Typography>
+              </Box>
+            </Box>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="info-card">
-                  <span className="info-label">Loaded At</span>
-                  <div className="flex items-center mt-1">
-                    <Calendar size={15} className="text-gray-500 mr-1.5 flex-shrink-0" />
-                    <span className="text-xs text-gray-700">{formatDate(pallet.loaded_at)}</span>
-                  </div>
-                </div>
+            <Box sx={{ p: 2, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
+              <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase' }}>
+                Loaded Timestamp
+              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                <AccessTimeRoundedIcon color="action" fontSize="small" />
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  {formatDate(pallet.loaded_at)}
+                </Typography>
+              </Box>
+            </Box>
 
-                <div className="info-card">
-                  <span className="info-label">Loaded By</span>
-                  <div className="flex items-center mt-1">
-                    <User size={15} className="text-gray-500 mr-1.5 flex-shrink-0" />
-                    <span className="text-xs font-medium text-gray-800">
-                      {pallet.loaded_by_username || 'System Seed'}
-                    </span>
-                  </div>
-                </div>
-              </div>
+            {pallet.loaded_by_username && (
+              <Box sx={{ p: 2, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
+                <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase' }}>
+                  Operator / Loaded By
+                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                  <PersonOutlineRoundedIcon color="action" fontSize="small" />
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    {pallet.loaded_by_username}
+                  </Typography>
+                </Box>
+              </Box>
+            )}
+          </>
+        ) : (
+          <Box sx={{ p: 3, textAlign: 'center', bgcolor: '#f8fafc', borderRadius: 2, border: '1px dashed #cbd5e1' }}>
+            <Typography sx={{ fontWeight: 700, color: '#475569', mb: 0.5 }}>Location is Free</Typography>
+            <Typography variant="body2" color="text.secondary">
+              This storage coordinate is available to receive inventory.
+            </Typography>
+          </Box>
+        )}
+      </Box>
 
-              {canOperateStock && (
-                <div className="pt-4 border-t border-gray-200">
-                  <button
-                    onClick={() => onUnload(location.code)}
-                    className="btn btn-danger w-full py-2.5"
-                  >
-                    Unload Pallet to A1
-                  </button>
-                  <p className="text-xs text-gray-500 text-center mt-2">
-                    Shuttle will transfer this pallet to A1 and remove it from warehouse stock.
-                  </p>
-                </div>
-              )}
-            </div>
+      {canOperateStock && !isTransfer && (
+        <Box sx={{ p: 2.5, borderTop: '1px solid #e2e8f0', bgcolor: '#f8fafc' }}>
+          {isOccupied ? (
+            <Button
+              fullWidth
+              variant="contained"
+              color="error"
+              size="large"
+              startIcon={<ArrowUpwardRoundedIcon />}
+              onClick={() => onUnload(location.code)}
+              sx={{ py: 1.25, fontWeight: 700 }}
+            >
+              Unload Pallet to A1
+            </Button>
           ) : (
-            <div className="empty-state-drawer">
-              <div className="empty-icon-circle bg-emerald-100 text-emerald-600">
-                <Package size={28} />
-              </div>
-              <h3 className="font-medium text-gray-900 mt-3">Location {location.code} is Free</h3>
-              <p className="text-sm text-gray-500 mt-1 max-w-xs">
-                This storage location is currently unoccupied and ready to receive a pallet.
-              </p>
-              {canOperateStock && (
-                <button
-                  onClick={() => onLoadIntoCell(location.code)}
-                  className="btn btn-primary mt-4"
-                >
-                  <ArrowDownToLine size={16} className="mr-1.5" />
-                  Load Pallet into {location.code}
-                </button>
-              )}
-            </div>
+            <Button
+              fullWidth
+              variant="contained"
+              color="primary"
+              size="large"
+              startIcon={<ArrowDownwardRoundedIcon />}
+              onClick={() => onLoadIntoCell(location.code)}
+              sx={{ py: 1.25, fontWeight: 700 }}
+            >
+              Load Pallet into {location.code}
+            </Button>
           )}
-        </div>
-      </div>
-    </div>
+        </Box>
+      )}
+    </Drawer>
   );
 };

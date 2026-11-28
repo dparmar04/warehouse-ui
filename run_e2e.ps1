@@ -18,6 +18,10 @@ if (-not $env:UI_BASE_URL) { $env:UI_BASE_URL = "http://127.0.0.1:5173" }
 if (-not $env:API_BASE_URL) { $env:API_BASE_URL = "http://127.0.0.1:8000" }
 if (-not $env:PLAYWRIGHT_JSON_OUTPUT_FILE) { $env:PLAYWRIGHT_JSON_OUTPUT_FILE = "test-results/results.json" }
 
+Write-Host "Cleaning up any stale processes on ports 8000 and 5173..."
+Get-NetTCPConnection -LocalPort 5173,8000 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
+Start-Sleep -Milliseconds 500
+
 Write-Host "Ensuring database demo data is seeded..."
 & "$apiDir\venv\Scripts\python.exe" "$apiDir\manage.py" seed_demo
 
@@ -29,7 +33,7 @@ $apiProcess = Start-Process -FilePath "$apiDir\venv\Scripts\python.exe" `
 
 Write-Host "Starting Vite UI Server on 127.0.0.1:5173..."
 $uiProcess = Start-Process -FilePath "npx.cmd" `
-    -ArgumentList "vite", "--host", "127.0.0.1", "--port", "5173" `
+    -ArgumentList "vite", "--host", "127.0.0.1", "--port", "5173", "--strictPort" `
     -WorkingDirectory $uiDir `
     -PassThru -NoNewWindow
 

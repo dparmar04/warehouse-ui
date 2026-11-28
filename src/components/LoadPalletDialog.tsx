@@ -1,6 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { LoadPalletPayload } from '../api/warehouse';
-import { X, ArrowDownToLine, AlertCircle } from 'lucide-react';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded';
 
 interface LoadPalletDialogProps {
   isOpen: boolean;
@@ -32,18 +42,13 @@ export const LoadPalletDialog: React.FC<LoadPalletDialogProps> = ({
     }
   }, [initialDestination]);
 
-  if (!isOpen) return null;
-
-  // Available storage coordinates (B1-E5, excluding A1)
   const columns = ['A', 'B', 'C', 'D', 'E'];
   const rows = [1, 2, 3, 4, 5];
   const storageLocations: string[] = [];
   for (const r of rows) {
     for (const c of columns) {
       const code = `${c}${r}`;
-      if (code !== 'A1') {
-        storageLocations.push(code);
-      }
+      if (code !== 'A1') storageLocations.push(code);
     }
   }
 
@@ -85,54 +90,69 @@ export const LoadPalletDialog: React.FC<LoadPalletDialogProps> = ({
         quantity: Number(quantity),
         destination: cleanDestination,
       });
-      // Reset form on success
       setPalletNumber('');
       setBarcode('');
       setItemName('');
       setQuantity(10);
       onClose();
     } catch {
-      // Backend error is passed via props errorMessage
+      // Backend error passed via prop
     }
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <div className="flex items-center">
-            <ArrowDownToLine className="text-indigo-600 mr-2" size={22} />
-            <h2 id="modal-title" className="modal-title">
-              Load Pallet (Palletize & Shuttle Transfer)
-            </h2>
-          </div>
-          <button onClick={onClose} className="btn-icon" aria-label="Close dialog">
-            <X size={20} />
-          </button>
-        </div>
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      maxWidth="sm"
+      fullWidth
+      slotProps={{
+        paper: { sx: { borderRadius: 3, p: 0.5 } },
+      }}
+      aria-labelledby="modal-title"
+    >
+      <DialogTitle id="modal-title" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1.5, borderBottom: '1px solid #f1f5f9' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <ArrowDownwardRoundedIcon color="primary" />
+          <Typography variant="h6" sx={{ fontWeight: 800, color: '#0f172a' }}>
+            Load Pallet (Palletize & Shuttle Transfer)
+          </Typography>
+        </Box>
+        <IconButton onClick={onClose} size="small" className="btn-icon" aria-label="Close dialog">
+          <CloseRoundedIcon />
+        </IconButton>
+      </DialogTitle>
 
-        <form onSubmit={handleSubmit} className="modal-body space-y-4">
-          <p className="text-xs text-gray-500">
-            Represents palletization at transfer point A1 followed by automatic shuttle transfer to the destination cell.
-          </p>
+      <Box component="form" onSubmit={handleSubmit}>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2.25, pt: 2.5 }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+            Represents palletization at transfer point A1 followed by automatic shuttle transfer to destination cell.
+          </Typography>
 
           {(validationError || errorMessage) && (
-            <div className="alert-error" role="alert">
-              <AlertCircle size={18} className="mr-2 flex-shrink-0" />
-              <span>{validationError || errorMessage}</span>
-            </div>
+            <Alert severity="error" className="alert-error" sx={{ borderRadius: 2 }}>
+              {validationError || errorMessage}
+            </Alert>
           )}
 
-          <div>
-            <label className="input-label" htmlFor="destination-select">
+          <Box>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 0.5 }}>
               Destination Storage Location
-            </label>
+            </Typography>
             <select
               id="destination-select"
               value={destination}
               onChange={(e) => setDestination(e.target.value)}
               className="input-field"
               required
+              style={{
+                width: '100%',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: '1px solid #cbd5e1',
+                fontSize: '0.95rem',
+                backgroundColor: '#ffffff',
+              }}
             >
               {storageLocations.map((code) => (
                 <option key={code} value={code}>
@@ -140,59 +160,80 @@ export const LoadPalletDialog: React.FC<LoadPalletDialogProps> = ({
                 </option>
               ))}
             </select>
-          </div>
+          </Box>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="input-label" htmlFor="pallet-number-input">
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+            <Box>
+              <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 0.5 }}>
                 Pallet Number
-              </label>
+              </Typography>
               <input
                 id="pallet-number-input"
                 type="text"
+                placeholder="e.g. PAL-2045"
                 value={palletNumber}
                 onChange={(e) => setPalletNumber(e.target.value)}
-                placeholder="e.g. PAL-2045"
                 className="input-field"
                 required
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  fontSize: '0.95rem',
+                }}
               />
-            </div>
+            </Box>
 
-            <div>
-              <label className="input-label" htmlFor="barcode-input">
+            <Box>
+              <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 0.5 }}>
                 Barcode
-              </label>
+              </Typography>
               <input
                 id="barcode-input"
                 type="text"
+                placeholder="e.g. BC-2045"
                 value={barcode}
                 onChange={(e) => setBarcode(e.target.value)}
-                placeholder="e.g. BC-2045"
                 className="input-field"
                 required
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  fontSize: '0.95rem',
+                }}
               />
-            </div>
-          </div>
+            </Box>
+          </Box>
 
-          <div>
-            <label className="input-label" htmlFor="item-name-input">
+          <Box>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 0.5 }}>
               Item / Product Name
-            </label>
+            </Typography>
             <input
               id="item-name-input"
               type="text"
+              placeholder="e.g. Industrial Solar Inverters"
               value={itemName}
               onChange={(e) => setItemName(e.target.value)}
-              placeholder="e.g. Solar Inverter Components"
               className="input-field"
               required
+              style={{
+                width: '100%',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: '1px solid #cbd5e1',
+                fontSize: '0.95rem',
+              }}
             />
-          </div>
+          </Box>
 
-          <div>
-            <label className="input-label" htmlFor="quantity-input">
+          <Box>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 0.5 }}>
               Quantity (Units)
-            </label>
+            </Typography>
             <input
               id="quantity-input"
               type="number"
@@ -202,28 +243,33 @@ export const LoadPalletDialog: React.FC<LoadPalletDialogProps> = ({
               onChange={(e) => setQuantity(parseInt(e.target.value, 10) || 0)}
               className="input-field"
               required
+              style={{
+                width: '100%',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: '1px solid #cbd5e1',
+                fontSize: '0.95rem',
+              }}
             />
-          </div>
+          </Box>
+        </DialogContent>
 
-          <div className="modal-footer">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isLoading}
-              className="btn btn-secondary"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="btn btn-primary"
-            >
-              {isLoading ? 'Transferring Pallet...' : 'Submit Load Operation'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <DialogActions sx={{ p: 2.5, borderTop: '1px solid #f1f5f9' }}>
+          <Button onClick={onClose} disabled={isLoading} color="inherit">
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="contained"
+            color="primary"
+            disabled={isLoading}
+            className="btn btn-primary"
+            sx={{ fontWeight: 700, px: 3, py: 1 }}
+          >
+            {isLoading ? 'Transferring Pallet...' : 'Submit Load Operation'}
+          </Button>
+        </DialogActions>
+      </Box>
+    </Dialog>
   );
 };

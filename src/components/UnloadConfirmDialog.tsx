@@ -1,5 +1,13 @@
 import React from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
 
 interface UnloadConfirmDialogProps {
   isOpen: boolean;
@@ -18,58 +26,47 @@ export const UnloadConfirmDialog: React.FC<UnloadConfirmDialogProps> = ({
   isLoading,
   errorMessage,
 }) => {
-  if (!isOpen) return null;
-
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="unload-modal-title">
-      <div className="modal-content max-w-md" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <div className="flex items-center text-rose-600">
-            <AlertTriangle size={22} className="mr-2" />
-            <h2 id="unload-modal-title" className="modal-title text-gray-900">
-              Confirm Pallet Unload
-            </h2>
-          </div>
-          <button onClick={onClose} className="btn-icon" aria-label="Cancel unload">
-            <X size={20} />
-          </button>
-        </div>
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      maxWidth="xs"
+      fullWidth
+      slotProps={{
+        paper: { sx: { borderRadius: 3 } },
+      }}
+    >
+      <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pb: 1, color: '#dc2626' }}>
+        <WarningAmberRoundedIcon color="error" />
+        <span style={{ fontWeight: 800, fontSize: '1.2rem', color: '#0f172a' }}>Confirm Pallet Unload</span>
+      </DialogTitle>
 
-        <div className="modal-body space-y-3">
-          <p className="text-gray-700 text-sm leading-relaxed">
-            Are you sure you want to unload storage location <strong>{locationCode}</strong>?
-          </p>
-          <div className="p-3 bg-amber-50 border border-amber-200 rounded text-xs text-amber-900 leading-relaxed">
-            The shuttle will immediately transfer the pallet to transfer point <strong>A1</strong>, where it leaves
-            warehouse stock.
-          </div>
+      <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1.5 }}>
+        <Typography variant="body1" sx={{ color: '#334155' }}>
+          Are you sure you want to unload storage location <strong>{locationCode}</strong>?
+        </Typography>
 
-          {errorMessage && (
-            <div className="alert-error" role="alert">
-              <span>{errorMessage}</span>
-            </div>
-          )}
+        <Box sx={{ p: 2, bgcolor: '#fffbeb', border: '1px solid #fde68a', borderRadius: 2 }}>
+          <Typography variant="body2" sx={{ color: '#92400e', lineHeight: 1.5 }}>
+            The shuttle will retrieve the pallet and return it to transfer point <strong>A1</strong>, where it leaves active warehouse inventory.
+          </Typography>
+        </Box>
 
-          <div className="modal-footer pt-3">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isLoading}
-              className="btn btn-secondary"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={onConfirm}
-              disabled={isLoading}
-              className="btn btn-danger"
-            >
-              {isLoading ? 'Unloading Shuttle...' : 'Confirm Unload'}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+        {errorMessage && (
+          <Alert severity="error" sx={{ borderRadius: 2 }}>
+            {errorMessage}
+          </Alert>
+        )}
+      </DialogContent>
+
+      <DialogActions sx={{ p: 2.5, borderTop: '1px solid #f1f5f9' }}>
+        <Button onClick={onClose} disabled={isLoading} color="inherit">
+          Cancel
+        </Button>
+        <Button onClick={onConfirm} variant="contained" color="error" disabled={isLoading} sx={{ fontWeight: 700, px: 3 }}>
+          {isLoading ? 'Unloading...' : 'Confirm Unload'}
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 };
