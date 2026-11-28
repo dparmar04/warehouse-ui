@@ -69,4 +69,96 @@ test.describe('Authentication & Role-Based Access Control', () => {
     await page.goto('/dashboard');
     await page.waitForURL((url) => !url.pathname.includes('/dashboard'));
   });
+
+  test('API role enforcement: Auditor POST load -> 403 and Technician GET dashboard -> 403', async ({
+    request,
+  }) => {
+    const apiBase = process.env.VITE_API_BASE_URL || process.env.API_BASE_URL || 'http://127.0.0.1:8000';
+    const auditorCreds = getCredentials('AUDITOR');
+    const techCreds = getCredentials('TECHNICIAN');
+
+    // 1. Auditor logs in via API
+    const auditorLoginRes = await request.post(`${apiBase}/api/auth/login/`, {
+      data: auditorCreds,
+    });
+    expect(auditorLoginRes.status()).toBe(200);
+    const { access: auditorToken } = await auditorLoginRes.json();
+
+    // Auditor attempts to POST to /api/warehouse/load/ -> Expect 403 Forbidden
+    const auditorLoadRes = await request.post(`${apiBase}/api/warehouse/load/`, {
+      headers: { Authorization: `Bearer ${auditorToken}` },
+      data: {
+        pallet_number: 'PAL-AUD-FORBIDDEN',
+        barcode: 'BC-AUD-FORBIDDEN',
+        item_name: 'Forbidden Cargo',
+        quantity: 1,
+        destination: 'C1',
+      },
+    });
+    expect(auditorLoadRes.status()).toBe(403);
+
+    // 2. Technician logs in via API
+    const techLoginRes = await request.post(`${apiBase}/api/auth/login/`, {
+      data: techCreds,
+    });
+    expect(techLoginRes.status()).toBe(200);
+    const { access: techToken } = await techLoginRes.json();
+
+    // Technician attempts GET on /api/dashboard/summary/ -> Expect 403 Forbidden
+    const techDashRes = await request.get(`${apiBase}/api/dashboard/summary/`, {
+      headers: { Authorization: `Bearer ${techToken}` },
+    });
+    expect(techDashRes.status()).toBe(403);
+  });
+
+  test('Security enforcement: Deactivated user JWT token is rejected with 401 Unauthorized', async ({
+    request,
+  }) => {
+    const apiBase = process.env.VITE_API_BASE_URL || process.env.API_BASE_URL || 'http://127.0.0.1:8000';
+    const adminCreds = getCredentials('ADMIN');
+    const adminLoginRes = await request.post(`${apiBase}/api/auth/login/`, {
+      data: adminCreds,
+    });
+    expect(adminLoginRes.status()).toBe(200);
+    const { access: adminToken } = await adminLoginRes.json();
+
+    // 1. Admin creates a new user
+    const tempUser = `temp_deact_${Date.now()}`;
+    const createRes = await request.post(`${apiBase}/api/users/`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+      data: {
+        username: tempUser,
+        password: 'TempPassword123!',
+        role: 'TECHNICIAN',
+      },
+    });
+    expect(createRes.status()).toBe(201);
+    const createdUserData = await createRes.json();
+    const tempUserId = createdUserData.id;
+
+    // 2. New user logs in and receives token
+    const userLoginRes = await request.post(`${apiBase}/api/auth/login/`, {
+      data: { username: tempUser, password: 'TempPassword123!' },
+    });
+    expect(userLoginRes.status()).toBe(200);
+    const { access: userToken } = await userLoginRes.json();
+
+    // Verify token works while active
+    const meRes = await request.get(`${apiBase}/api/auth/me/`, {
+      headers: { Authorization: `Bearer ${userToken}` },
+    });
+    expect(meRes.status()).toBe(200);
+
+    // 3. Admin deactivates the user
+    const deactivateRes = await request.delete(`${apiBase}/api/users/${tempUserId}/`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    expect(deactivateRes.status()).toBe(200);
+
+    // 4. Token must now be rejected with 401 Unauthorized
+    const rejectedRes = await request.get(`${apiBase}/api/auth/me/`, {
+      headers: { Authorization: `Bearer ${userToken}` },
+    });
+    expect(rejectedRes.status()).toBe(401);
+  });
 });

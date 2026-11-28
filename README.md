@@ -96,6 +96,6 @@ npx playwright test
 
 ## Architectural & Deployment Documentation
 
-- [System Architecture & Design Decisions](file:///c:/Users/Dhruv%20Parmar/OneDrive/Desktop/New%20folder/warehouse-ui/DESIGN.md)
-- [Production Deployment Guide (Render + Vercel)](file:///c:/Users/Dhruv%20Parmar/OneDrive/Desktop/New%20folder/warehouse-ui/DEPLOY.md)
-- [AI Assistance & Verification Disclosure](file:///c:/Users/Dhruv%20Parmar/OneDrive/Desktop/New%20folder/warehouse-ui/AI_USAGE.md)
+- [System Architecture & Design Decisions](./DESIGN.md)
+- [Production Deployment Guide (Vercel + Neon PostgreSQL)](./DEPLOY.md)
+- [AI Assistance & Verification Disclosure](./AI_USAGE.md)

@@ -110,4 +110,34 @@ test.describe('Warehouse Map, Load & Unload Operations', () => {
 
     await page.click('.btn-icon[aria-label="Close dialog"]');
   });
+
+  test('Load failure validation: duplicate pallet number returns 409 error', async ({ page }) => {
+    await loginAs(page, 'TECHNICIAN');
+
+    // Attempt to load existing active pallet PAL-1001 into free storage cell B1
+    await page.click('button:has-text("Load Pallet")');
+    await page.selectOption('#destination-select', 'B1');
+    await page.fill('#pallet-number-input', 'PAL-1001');
+    await page.fill('#barcode-input', `BC-DUP-${Date.now()}`);
+    await page.fill('#item-name-input', 'Duplicate Cargo');
+    await page.fill('#quantity-input', '5');
+    await page.click('button:has-text("Submit Load Operation")');
+
+    // Error alert should show 409 duplicate conflict
+    const errorAlert = page.locator('.alert-error').first();
+    await expect(errorAlert).toBeVisible();
+    await expect(errorAlert).toContainText('already active in stock');
+    await page.click('.btn-icon[aria-label="Close dialog"]');
+  });
+
+  test('Load validation: A1 transfer point is not loadable as storage destination', async ({ page }) => {
+    await loginAs(page, 'TECHNICIAN');
+    await page.click('button:has-text("Load Pallet")');
+
+    // Verify A1 option does not exist in destination dropdown
+    const a1Option = page.locator('#destination-select option[value="A1"]');
+    await expect(a1Option).toHaveCount(0);
+
+    await page.click('.btn-icon[aria-label="Close dialog"]');
+  });
 });

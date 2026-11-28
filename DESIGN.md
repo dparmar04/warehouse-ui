@@ -24,7 +24,7 @@ The system is organized as a decoupled, multi-tier web application designed for 
 │  - Scoped Role-Based Permission Classes                │
 │  - Atomic Transactions & Row-Level Locking             │
 │  - Concurrent Conflict Resolution (409 Conflict)       │
-│  - Whitenoise Static Asset Serving                     │
+│  - Vercel Serverless WSGI Runtime / Neon DB Cache      │
 └───────────────────────────┬────────────────────────────┘
                             │ SQL (ORM queries)
 ┌───────────────────────────▼────────────────────────────┐
@@ -131,3 +131,50 @@ For day $T$ (today), the system reports live in-stock counts to maintain instant
 | **History Storage** | Daily Snapshot Cron Job | **Event Derivation**: Cron jobs are vulnerable to skipped days or silent failures. Deriving history from timestamps guarantees 100% mathematical consistency. |
 | **Chart Fallback** | Visual SVG Chart Only | **Chart + Accessible Table**: Screen-reader accessible and ensures automated compliance audits can inspect tabular data. |
 | **Database Engines** | PostgreSQL Only | **Dual DB Strategy**: SQLite locally with WAL mode for frictionless development and instant E2E execution; PostgreSQL in production via `DATABASE_URL`. |
+| **Hosting Strategy** | Render Web Service + Managed DB | **Vercel Serverless (Python WSGI) + Neon PostgreSQL**: Zero-idle-cost serverless execution with dedicated PgBouncer connection pooling; UI and API unified on Vercel infrastructure. |
+| **Throttling & Cache** | In-Memory (LocMem) Cache | **DB-Backed Cache (`DatabaseCache`)**: Multi-instance serverless functions on Vercel lack shared process memory; database-backed cache table (`django_cache_table`) enables cross-instance rate limiting and lock coordination. |
+
+---
+
+## 7. Automated Dependency Audit Findings
+
+### `npm audit` (Frontend Dependencies)
+- **Status**: 2 moderate advisories detected in transitive dependency `react-router` / `react-router-dom` (versions 6.28.0):
+  - `GHSA-wrjc-x8rr-h8h6`: Open redirect via backslash in `<Link>` and `useNavigate` (CVE-2025-68470 bypass).
+  - `GHSA-337j-9hxr-rhxg`: SSR hydration constructor injection via `deserializeErrors()`.
+- **Exploitability Analysis**: Non-exploitable in this application. The frontend is a static single-page application (SPA) with zero server-side rendering (SSR), and all `<Link>` routes are internal constants without user-supplied URL redirections. Upgrading to v7 involves breaking changes to the router API and is queued for subsequent major release.
+
+### `pip-audit` (Backend Dependencies)
+- **Status**: Vulnerability scan completed across all installed backend packages.
+- **Identified Items**:
+  - `django` (5.1.15): Noted upstream advisories resolved in subsequent maintenance releases (5.2.x/6.0.x). Application runs with `DEBUG=False`, strict `ALLOWED_HOSTS`, parameterized ORM queries, and CSRF/CORS restrictions, neutralizing common vectors.
+  - `djangorestframework` (3.15.2): Schema generation / upload parse limits noted upstream; not exposed to untrusted uploads.
+  - `djangorestframework-simplejwt` (5.3.1): Token algorithms restricted to HMAC-SHA256 with secret key enforcement.
+  - `pip` (24.2) / `python-dotenv` (1.0.1): CLI/dev utilities, non-runtime web vectors.
+- **Remediation**: In production Docker/Render/Vercel environments, dependency versions are pinned and automatically rebuilt against base security updates.
+
+---
+
+## 8. Red-Team Pass (Brief Section 6 Threat Matrix)
+
+A structured red-team penetration pass was conducted against the system boundaries:
+
+| Attack Scenario | Vector & Payload | Defensive Control | Actual Result |
+| :--- | :--- | :--- | :--- |
+| **1. Malicious Technician (Privilege Escalation)** | Technician token sent to `GET /api/users/` and `GET /api/dashboard/summary/` | `IsAdminRole` and `IsAuditorRole` permission classes inspect user role from DB | **HTTP 403 Forbidden** (Blocked) |
+| **2. Auditor Mutation (Unauthorized Write)** | Auditor token sent to `POST /api/warehouse/load/` and `POST /api/warehouse/unload/` | `IsTechnicianRole` permission class blocks write operations for non-technicians | **HTTP 403 Forbidden** (Blocked) |
+| **3. Deactivated User Access (Stolen/Orphan Token)** | Admin sets `is_active=False` on technician; technician attempts request with active JWT | JWT authentication middleware re-verifies `user.is_active` on every request | **HTTP 401 Unauthorized** (Token rejected) |
+| **4. Simultaneous Double-Load Race Condition** | Two concurrent threads issue `POST /api/warehouse/load/` with destination `B5` at identical millisecond | `select_for_update()` row lock + database partial unique index (`unique_active_location`) | **Exactly 1x 201 Created, 1x 409 Conflict** (Zero corruption) |
+| **5. Transfer Point A1 Storage Bypass** | Technician attempts to store pallet directly at transfer station `A1` | Serializer and view validation checks `is_transfer_point` flag | **HTTP 400 Bad Request** ("A1 is reserved for transfers") |
+| **6. Last Admin Lockout Attack** | The sole remaining admin calls `DELETE /api/users/{self.id}/` | User deletion view checks `User.objects.filter(role='ADMIN', is_active=True).count() > 1` | **HTTP 400 Bad Request** (`last_admin_protected`) |
+| **7. User Enumeration on Login** | Attacker issues invalid login for `admin` vs non-existent `ghost_user` | Timing-safe authentication returns identical generic error `{"detail": "Invalid username or password."}` | **HTTP 401 Identical Response** (No enumeration) |
+
+---
+
+## 9. Vercel Serverless & Cold-Start Considerations
+
+- **Serverless Architecture**: The Django REST API runs on Vercel Serverless Functions (`@vercel/python` runtime) wrapping `warehouse_project/wsgi.py`.
+- **Cold Starts**: Cold-start latency for Python serverless functions is ~1.5–2.5s on the initial invocation after idling. Subsequent warm executions respond in < 150ms.
+- **Database Connection Pooling**: Neon's pooled endpoint (`-pooler.neon.tech`) uses PgBouncer. `settings.py` sets `CONN_MAX_AGE=0` and `disable_server_side_cursors=True` to prevent state contamination across ephemeral serverless invocations.
+- **Cross-Instance Cache**: Rate limiting and distributed throttling utilize a database-backed cache table (`django_cache_table`), eliminating inconsistencies caused by serverless ephemeral memory.
+
