@@ -111,7 +111,8 @@ export const WarehousePage: React.FC = () => {
           {canOperateStock && (
             <button
               onClick={() => {
-                setInitialDestination('B1');
+                const firstFree = locations.find((l) => !l.is_transfer_point && !l.is_occupied)?.code || 'B1';
+                setInitialDestination(firstFree);
                 setLoadModalOpen(true);
               }}
               className="btn btn-primary"
@@ -134,17 +135,50 @@ export const WarehousePage: React.FC = () => {
 
       {/* Quick Summary Pill Bar */}
       <div className="flex flex-wrap items-center gap-3 my-4">
-        <div className="summary-pill bg-emerald-50 text-emerald-800 border-emerald-200" style={{ display: 'inline-flex', alignItems: 'center', padding: '6px 14px', borderRadius: '8px', border: '1px solid #bbf7d0', backgroundColor: '#f0fdf4' }}>
-          <span style={{ fontWeight: 800, color: '#047857', fontSize: '0.95rem' }}>{freeCount}</span>
-          <span style={{ fontSize: '0.8rem', marginLeft: '6px', color: '#065f46', fontWeight: 500 }}>Free Locations</span>
+        <div
+          className="summary-pill bg-emerald-50 text-emerald-800 border-emerald-200"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            padding: '6px 14px',
+            borderRadius: '9999px',
+            border: '1px solid #bbf7d0',
+            backgroundColor: '#f0fdf4',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
+          }}
+        >
+          <span style={{ fontWeight: 800, color: '#047857', fontSize: '0.95rem', marginRight: '6px' }}>{freeCount}</span>
+          <span style={{ fontSize: '0.825rem', color: '#065f46', fontWeight: 600 }}>Free Locations</span>
         </div>
-        <div className="summary-pill bg-rose-50 text-rose-800 border-rose-200" style={{ display: 'inline-flex', alignItems: 'center', padding: '6px 14px', borderRadius: '8px', border: '1px solid #fecaca', backgroundColor: '#fef2f2' }}>
-          <span style={{ fontWeight: 800, color: '#b91c1c', fontSize: '0.95rem' }}>{occupiedCount}</span>
-          <span style={{ fontSize: '0.8rem', marginLeft: '6px', color: '#991b1b', fontWeight: 500 }}>Occupied Pallets</span>
+        <div
+          className="summary-pill bg-rose-50 text-rose-800 border-rose-200"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            padding: '6px 14px',
+            borderRadius: '9999px',
+            border: '1px solid #fecaca',
+            backgroundColor: '#fef2f2',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
+          }}
+        >
+          <span style={{ fontWeight: 800, color: '#b91c1c', fontSize: '0.95rem', marginRight: '6px' }}>{occupiedCount}</span>
+          <span style={{ fontSize: '0.825rem', color: '#991b1b', fontWeight: 600 }}>Occupied Pallets</span>
         </div>
-        <div className="summary-pill bg-blue-50 text-blue-800 border-blue-200" style={{ display: 'inline-flex', alignItems: 'center', padding: '6px 14px', borderRadius: '8px', border: '1px solid #bfdbfe', backgroundColor: '#eff6ff' }}>
-          <span style={{ fontWeight: 800, color: '#1d4ed8', fontSize: '0.95rem' }}>A1</span>
-          <span style={{ fontSize: '0.8rem', marginLeft: '6px', color: '#1e40af', fontWeight: 500 }}>Transient Transfer Point</span>
+        <div
+          className="summary-pill bg-blue-50 text-blue-800 border-blue-200"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            padding: '6px 14px',
+            borderRadius: '9999px',
+            border: '1px solid #bfdbfe',
+            backgroundColor: '#eff6ff',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
+          }}
+        >
+          <span style={{ fontWeight: 800, color: '#1d4ed8', fontSize: '0.95rem', marginRight: '6px' }}>A1</span>
+          <span style={{ fontSize: '0.825rem', color: '#1e40af', fontWeight: 600 }}>Transient Transfer Point</span>
         </div>
       </div>
 
@@ -198,6 +232,7 @@ export const WarehousePage: React.FC = () => {
       <LoadPalletDialog
         isOpen={loadModalOpen}
         initialDestination={initialDestination}
+        locations={locations}
         onClose={() => setLoadModalOpen(false)}
         onSubmit={async (payload) => {
           await loadMutation.mutateAsync(payload);
